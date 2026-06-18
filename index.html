@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมต่อคำศัพท์คอมพิวเตอร์ (1 VS 1 Mode)</title>
+    <title>เกมต่อคำศัพท์ไอทีภาษาไทย (1 VS 1)</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -39,14 +39,14 @@
         }
 
         button {
-            background: #3b82f6;
+            background: #10b981;
             color: white;
             cursor: pointer;
             font-weight: bold;
         }
 
         button:hover {
-            background: #2563eb;
+            background: #059669;
         }
 
         .hidden {
@@ -69,17 +69,17 @@
             padding: 10px;
             border-radius: 8px;
             margin: 10px 0;
-            border-left: 5px solid #eab308;
+            border-left: 5px solid #3b82f6;
         }
 
         #timer {
-            font-size: 32px;
+            font-size: 36px;
             color: #ef4444;
             font-weight: bold;
         }
 
         .badge {
-            background: #10b981;
+            background: #3b82f6;
             padding: 3px 8px;
             border-radius: 4px;
             font-size: 12px;
@@ -90,39 +90,42 @@
 <body>
 
     <div class="container">
-        <h1>💻 เกมต่อคำคอมพิวเตอร์ IT (1 VS 1)</h1>
-        <p>กติกา: พิมพ์คำศัพท์คอมพิวเตอร์ภาษาอังกฤษ โดยตัวแรกต้องตรงกับตัวสุดท้ายของคำก่อนหน้า!</p>
-        <hr style="border-color: #334155;">
+        <h1>💻 เกมต่อคำศัพท์คอมพิวเตอร์ (ภาษาไทย)</h1>
+        <p>กติกา: พิมพ์คำศัพท์ไอทีหรือคอมพิวเตอร์เป็นภาษาไทย โดยพยัญชนะตัวแรกต้องตรงกับตัวสะกดสุดท้ายของคำก่อนหน้า!</p>
+        <div style="background:#334155; padding: 10px; border-radius: 8px; font-size:14px; text-align:left;">
+            💡 <b>ตัวอย่าง:</b> คอมพิว<b>เ</b>ตอ<b>ร์</b> (ลงท้ายตัว ร) ➡️ <b>ร้</b>า<b>น</b>เน็ต (ลงท้ายตัว น) ➡️ <b>น็</b>อ<b>ต</b> (ลงท้ายตัว ต)
+        </div>
+        <hr style="border-color: #334155; margin-top: 15px;">
 
         <div id="lobby-screen">
             <h3>เข้าสู่ระบบ</h3>
-            <input type="text" id="username" placeholder="ใส่ชื่อของคุณ"><br>
+            <input type="text" id="username" placeholder="ใส่ชื่อเท่ๆ ของคุณ"><br>
             <input type="text" id="room-input" placeholder="ใส่รหัสห้อง (เช่น ROOM99)"><br>
             <button onclick="joinRoom()">เข้าห้อง / สร้างห้อง</button>
         </div>
 
         <div id="waiting-screen" class="hidden">
             <h3>รหัสห้อง: <span id="display-room" style="color:#3b82f6;"></span></h3>
-            <p>รายชื่อผู้เล่นในห้อง (<span id="player-count">0</span>/2 คน):</p>
+            <p>รายชื่อคนในห้อง (<span id="player-count">0</span>/2 คน):</p>
             <div id="player-list" style="font-weight: bold; margin-bottom: 15px;"></div>
-            <p style="color: #94a3b8;">เมื่อครบ 2 คน ระบบจะเริ่มการแข่งขันทันที!</p>
+            <p style="color: #94a3b8;">เมื่อเพื่อนเข้ามาครบ 2 คน ระบบจะเริ่มแข่งทันที!</p>
         </div>
 
         <div id="game-screen" class="hidden">
             <div class="status-box">
-                <h3 id="match-title">⚔️ การแข่งขันเดือด 1 VS 1</h3>
-                <p id="versus-text">ผู้เล่น A VS ผู้เล่น B</p>
-                <p>ตาของ: <span id="current-turn" style="color:#10b981; font-weight:bold;">-</span></p>
+                <h3 id="match-title">⚔️ ดวลเดือด 1 VS 1</h3>
+                <p id="versus-text">-</p>
+                <p>🟢 ตาของ: <span id="current-turn" style="color:#10b981; font-weight:bold;">-</span></p>
             </div>
 
-            <div id="timer">10</div>
+            <div id="timer">20</div>
 
             <h2 style="color: #eab308;">คำล่าสุด: <span id="last-word">-</span></h2>
 
             <div id="word-history"></div>
 
             <div id="action-area">
-                <input type="text" id="word-input" placeholder="พิมพ์คำศัพท์คอมพิวเตอร์...">
+                <input type="text" id="word-input" placeholder="พิมพ์คำศัพท์ไอทีภาษาไทยตรงนี้...">
                 <button onclick="submitWord()">ส่งคำศัพท์</button>
             </div>
         </div>
@@ -132,16 +135,14 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // คีย์ Firebase ของโบนัส
         const firebaseConfig = {
             apiKey: "AIzaSyDQWMlGCgRPErnGQyEFZIKH2KRVbeN81_Q",
             authDomain: "computer-word-game-8b494.firebaseapp.com",
             projectId: "computer-word-game-8b494",
             storageBucket: "computer-word-game-8b494.firebasestorage.app",
             messagingSenderId: "187527876541",
-            appId: "1:187527876541:web:e895ac46c2a08cce740cd4",
-            measurementId: "G-M5VFY5PCKQ"
-        };
+            appId: "1:187527876541:web:51cc1fdd38772456740cd4",
+            measurementId: "G-W4VLHQHCZW"
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -151,13 +152,24 @@
         let roomState = {};
         let timerInterval = null;
 
-        // 1. ระบบเข้าห้อง / สร้างห้อง (ปรับเหลือ 2 คน)
+        // ฟังก์ชันดึงตัวอักษรสะกดตัวสุดท้าย (ไม่รวมสระและวรรณยุกต์)
+        function getLastThaiChar(word) {
+            let cleanWord = word.replace(/[ะาิีึืุูေဲောํ์่้๊๋็]/g, '');
+            return cleanWord.charAt(cleanWord.length - 1);
+        }
+
+        // ฟังก์ชันดึงพยัญชนะต้นตัวแรก (ข้ามสระหน้าถ้ามี)
+        function getFirstThaiChar(word) {
+            let cleanWord = word.replace(/^[เแโไใไ]/, '');
+            return cleanWord.charAt(0);
+        }
+
         window.joinRoom = async () => {
             myName = document.getElementById("username").value.trim();
             currentRoomId = document.getElementById("room-input").value.trim().toUpperCase();
 
             if (!myName || !currentRoomId) {
-                alert("กรุณากรอกชื่อและรหัสห้องค่ะ");
+                alert("กรุณากรอกชื่อและรหัสห้องด้วยจ้า");
                 return;
             }
 
@@ -169,28 +181,26 @@
                     roomCode: currentRoomId,
                     status: "waiting",
                     players: [myName],
-                    currentWord: "COMPUTER", 
-                    timer: 10
+                    currentWord: "คอมพิวเตอร์", 
+                    timer: 20
                 });
             } else {
                 const data = roomSnap.data();
                 if (data.players.includes(myName)) {
-                    // ข้ามไปถ้าชื่อเดิมหลุดแล้วเข้าใหม่
                 } else if (data.players.length >= 2) {
-                    alert("ห้องนี้เต็มแล้วจ้า! (จำกัดโหมด 2 คน)");
+                    alert("ห้องนี้เต็มแล้วจ้า!");
                     return;
                 } else {
                     let updatedPlayers = [...data.players, myName];
                     await setDoc(roomRef, { players: updatedPlayers }, { merge: true });
 
-                    // ถ้าเข้ามาครบ 2 คน เริ่มเกมทันที
                     if (updatedPlayers.length === 2) {
                         await setDoc(roomRef, {
                             status: "playing",
                             player1: updatedPlayers[0],
                             player2: updatedPlayers[1],
                             currentTurn: updatedPlayers[0],
-                            timer: 10
+                            timer: 20
                         }, { merge: true });
                         startCountdownTrigger();
                     }
@@ -205,7 +215,6 @@
             listenToWords();
         };
 
-        // 2. ดึงข้อมูลสถานะในห้องแบบ Real-time
         function listenToRoom() {
             onSnapshot(doc(db, "rooms", currentRoomId), (snapshot) => {
                 if (!snapshot.exists()) return;
@@ -218,22 +227,25 @@
                     document.getElementById("waiting-screen").classList.add("hidden");
                     document.getElementById("game-screen").classList.remove("hidden");
 
-                    document.getElementById("last-word").innerText = roomState.currentWord;
+                    let lastW = roomState.currentWord;
+                    let lastC = getLastThaiChar(lastW);
+                    document.getElementById("last-word").innerHTML = `${lastW} (คำต่อไปขึ้นต้นด้วย: <b style="color:#ef4444; font-size:26px;">${lastC}</b>)`;
+                    
                     document.getElementById("current-turn").innerText = roomState.currentTurn;
                     document.getElementById("timer").innerText = roomState.timer;
 
                     if (roomState.status === "playing") {
                         document.getElementById("versus-text").innerText = `${roomState.player1} VS ${roomState.player2}`;
                     } else if (roomState.status === "finished") {
-                        document.getElementById("match-title").innerText = "🎉 จบการแข่งขัน!";
-                        document.getElementById("versus-text").innerText = `ผู้ชนะคือ: ${roomState.finalWinner}`;
+                        document.getElementById("match-title").innerText = "🎉 จบเกมแล้ว!";
+                        document.getElementById("versus-text").innerText = `🥇 ผู้ชนะคือ: ${roomState.finalWinner}`;
                         document.getElementById("action-area").innerHTML = `<h3>🏆 แชมป์ของห้องนี้คือ ${roomState.finalWinner}!</h3>`;
                         clearInterval(timerInterval);
                     }
 
-                    // สิทธิ์การพิมพ์คำตอบ
                     if (roomState.currentTurn === myName && roomState.status !== "finished") {
                         document.getElementById("word-input").disabled = false;
+                        document.getElementById("word-input").focus();
                     } else {
                         document.getElementById("word-input").disabled = true;
                     }
@@ -241,14 +253,13 @@
             });
         }
 
-        // 3. ดึงประวัติคำศัพท์แบบเรียลไทม์
         function listenToWords() {
             const q = query(collection(db, "rooms", currentRoomId, "words"), orderBy("time", "asc"));
             onSnapshot(q, (snapshot) => {
                 let html = "";
                 snapshot.forEach((doc) => {
                     const data = doc.data();
-                    html += `<p style="margin:5px 0;"><b>${data.player}:</b> <span style="color:#3b82f6;">${data.word.toUpperCase()}</span></p>`;
+                    html += `<p style="margin:5px 0;"><b>${data.player}:</b> <span style="color:#10b981;">${data.word}</span></p>`;
                 });
                 const box = document.getElementById("word-history");
                 box.innerHTML = html;
@@ -256,21 +267,19 @@
             });
         }
 
-        // 4. ระบบส่งคำศัพท์ + ตรวจสอบกฎอักษรตัวสุดท้าย
         window.submitWord = async () => {
-            let inputWord = document.getElementById("word-input").value.trim().toUpperCase();
+            let inputWord = document.getElementById("word-input").value.trim();
             if (!inputWord) return;
 
-            let lastWord = roomState.currentWord.toUpperCase();
-            let lastChar = lastWord.charAt(lastWord.length - 1);
-            let firstChar = inputWord.charAt(0);
+            let lastWord = roomState.currentWord;
+            let lastChar = getLastThaiChar(lastWord);
+            let firstChar = getFirstThaiChar(inputWord);
 
             if (lastChar !== firstChar) {
-                alert(`คำนี้ขึ้นต้นด้วย ${firstChar} ไม่ถูกจ้า! ต้องขึ้นต้นด้วยตัว "${lastChar}" (ตัวท้ายของ ${lastWord})`);
+                alert(`คำนี้ขึ้นต้นด้วยตัว "${firstChar}" ไม่ถูกจ้า! ต้องขึ้นต้นด้วยตัว "${lastChar}" (ตามตัวสะกดท้ายของคำว่า ${lastWord})`);
                 return;
             }
 
-            // สลับตาไปมาระหว่างผู้เล่น 2 คน
             let nextTurn = (roomState.currentTurn === roomState.player1) ? roomState.player2 : roomState.player1;
 
             await addDoc(collection(db, "rooms", currentRoomId, "words"), {
@@ -282,13 +291,12 @@
             await setDoc(doc(db, "rooms", currentRoomId), {
                 currentWord: inputWord,
                 currentTurn: nextTurn,
-                timer: 10
+                timer: 20
             }, { merge: true });
 
             document.getElementById("word-input").value = "";
         };
 
-        // 5. ระบบนับเวลาถอยหลัง 10 วินาที (ตัดสินแพ้ชนะทันที)
         function startCountdownTrigger() {
             if (timerInterval) clearInterval(timerInterval);
 
@@ -300,7 +308,7 @@
                         let loser = roomState.currentTurn;
                         let winner = (loser === roomState.player1) ? roomState.player2 : roomState.player1;
 
-                        alert(`⏰ หมดเวลา! ${loser} คิดคำไม่ออก ${winner} เป็นฝ่ายชนะ!`);
+                        alert(`⏰ หมดเวลาแล้วจ้า! ${loser} คิดคำไม่ออก ยอมแพ้ไป!`);
 
                         await setDoc(doc(db, "rooms", currentRoomId), {
                             status: "finished",
